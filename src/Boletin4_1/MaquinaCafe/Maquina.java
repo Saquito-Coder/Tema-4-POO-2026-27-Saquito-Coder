@@ -120,4 +120,20 @@ public class Maquina {
         System.out.printf("Monedero: %.2f €%n", this.dineroMonedero);
         System.out.println("--------------------------------");
     }
+
+    public void setDepCafe(int depCafe) {
+        this.depCafe = CAPACIDAD_CAFE;
+    }
+
+    public void setDepLeche(int depLeche) {
+        this.depLeche = CAPACIDAD_LECHE;
+    }
+
+    public void setDepVasos(int depVasos) {
+        this.depVasos = CAPACIDAD_VASOS;
+    }
+
+    public void setDineroMonedero(double dineroMonedero) {
+        this.dineroMonedero = 0;
+    }
 }
