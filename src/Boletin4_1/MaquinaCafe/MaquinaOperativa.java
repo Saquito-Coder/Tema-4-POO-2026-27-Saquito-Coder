@@ -8,7 +8,7 @@ public class MaquinaOperativa {
     static void main(String[] args) throws MaquinaException {
         Scanner sc = new Scanner(System.in).useLocale(Locale.US);
         System.out.println("----------------------------------");
-        System.out.println("Bienvenido a CafesBermudo");
+        System.out.println("Bienvenido a CafeBermudo");
         System.out.println("----------------------------------");
         System.out.print("Introduce el saldo de la maquina:");
         System.out.print("\n> ");
