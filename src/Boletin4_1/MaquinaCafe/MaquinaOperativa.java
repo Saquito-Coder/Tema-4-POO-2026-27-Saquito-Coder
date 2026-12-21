@@ -4,8 +4,11 @@ import java.util.Locale;
 import java.util.Scanner;
 
 public class MaquinaOperativa {
+
+    public static final Scanner sc = new Scanner(System.in).useLocale(Locale.US);
+
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in).useLocale(Locale.US);
+
         System.out.println("----------------------------------");
         System.out.println("Bienvenido a CafeBermudo");
         System.out.println("----------------------------------");
@@ -71,10 +74,11 @@ public class MaquinaOperativa {
                         System.out.println("Error: " + e.getMessage());
                     }
                 }
+
                 case 3 -> {
-                    System.out.print("Cuanto vas a dar?\n>");
-                    double dineroIntroducido = sc.nextDouble();
                     try {
+                        gestionarDinero(maquina, opcion);
+                        double dineroIntroducido = 0;
                         double cambio = maquina.servirCafeConLeche(dineroIntroducido);
                         if (cambio > 0) {
                             System.out.printf("Recoge tu cambio: %.2f €%n", cambio);
@@ -106,5 +110,32 @@ public class MaquinaOperativa {
             }
         }
         sc.close();
+    }
+
+    public static double gestionarDinero(Maquina m, int opcion) {
+        System.out.print("Cuanto vas a dar?\n>");
+        double dineroIntroducido = sc.nextDouble();
+
+        try {
+            if (dineroIntroducido < getPrecio(opcion)){
+                throw new MaquinaException("Dinero insuficiente");
+            }
+
+            if (m.getDineroMonedero() < dineroIntroducido - getPrecio(opcion)){
+                throw new MaquinaException("La máquina no dispone de suficiente cambio");
+            }
+
+        } catch (MaquinaException e) {
+
+        }
+        return  0;
+    }
+
+    private static double getPrecio(int opcion) throws MaquinaException {
+        return switch (opcion){
+            case Maquina.OPCION_CAFE -> Maquina.PRECIO_CAFE_SOLO;
+            case Maquina.OPCION_CAFE_LECHE -> Maquina.PRECIO_CAFE_LECHE;
+            default -> throw new MaquinaException("Opción incorrecta");
+        };
     }
 }

@@ -19,39 +19,55 @@ public class Procesador {
         return marca;
     }
 
-    public void setMarca(String marca) {
-        this.marca = marca;
-    }
-
     public String getModelo() {
         return modelo;
-    }
-
-    public void setModelo(String modelo) {
-        this.modelo = modelo;
     }
 
     public int getNumeroNucleos() {
         return numeroNucleos;
     }
 
-    public void setNumeroNucleos(int numeroNucleos) {
-        this.numeroNucleos = numeroNucleos;
-    }
-
     public float getVelocidadBase() {
         return velocidadBase;
-    }
-
-    public void setVelocidadBase(float velocidadBase) {
-        this.velocidadBase = velocidadBase;
     }
 
     public String getSocketProcesador() {
         return socketProcesador;
     }
 
-    public void setSocketProcesador(String socketProcesador) {
+    public void setMarca(String marca) throws OrdenadorException {
+        if (marca == null || marca.isBlank()) {
+            throw new OrdenadorException("La marca del procesador no puede estar vacío");
+        }
+        this.marca = marca;
+    }
+
+    public void setModelo(String modelo) throws OrdenadorException {
+        if (modelo == null || modelo.isBlank()) {
+            throw new OrdenadorException("El modelo del procesador no puede estar vacío");
+        }
+        this.modelo = modelo;
+    }
+
+    public void setNumeroNucleos(int numeroNucleos) throws OrdenadorException {
+        if (numeroNucleos <= 0) {
+            throw new OrdenadorException("El numero de nucleos no puede ser 0");
+        }
+        this.numeroNucleos = numeroNucleos;
+    }
+
+    public void setVelocidadBase(float velocidadBase) throws OrdenadorException {
+        if (velocidadBase < 1.0f) {
+            throw new OrdenadorException("La velocidad base tiene que ser al menos de 1.0");
+        }
+        this.velocidadBase = velocidadBase;
+    }
+
+
+    public void setSocketProcesador(String socketProcesador) throws OrdenadorException {
+        if (socketProcesador == null || socketProcesador.isBlank()) {
+            throw new OrdenadorException("El socket del procesador no puede estar vacío");
+        }
         this.socketProcesador = socketProcesador;
     }
 }

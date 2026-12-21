@@ -25,23 +25,32 @@ public class PlacaBase {
         return marca;
     }
 
-    public void setMarca(String marca) {
-        this.marca = marca;
-    }
-
     public String getChipset() {
         return chipset;
-    }
-
-    public void setChipset(String chipset) {
-        this.chipset = chipset;
     }
 
     public String getSocketPlaca() {
         return socketPlaca;
     }
 
-    public void setSocketPlaca(String socketPlaca) {
+    public void setMarca(String marca) throws OrdenadorException {
+        if (marca == null || marca.isBlank()) {
+            throw new OrdenadorException("La marca de la placa no puede estar vacía");
+        }
+        this.marca = marca;
+    }
+
+    public void setChipset(String chipset) throws OrdenadorException {
+        if (marca == null || marca.isBlank()) {
+            throw new OrdenadorException("El chipset de la placa no puede estar vacía");
+        }
+        this.chipset = chipset;
+    }
+
+    public void setSocketPlaca(String socketPlaca) throws OrdenadorException {
+        if (marca == null || marca.isBlank()) {
+            throw new OrdenadorException("El socket de la placa no puede estar vacía");
+        }
         this.socketPlaca = socketPlaca;
     }
 }
