@@ -16,7 +16,10 @@ public class Maquina {
     public static final int OPCION_CAFE_LECHE = 3;
 
     public Maquina(double saldoInicial) {
-        this.dineroMonedero = saldoInicial;
+        if (saldoInicial < 0) {
+            throw new IllegalArgumentException("El saldo inicial no puede ser negativo");
+        }
+        this.dineroMonedero = redondearDosDecimales(saldoInicial);
         rellenar();
     }
 
@@ -24,98 +27,88 @@ public class Maquina {
         return dineroMonedero;
     }
 
+    public double getPrecio(int opcion) throws MaquinaException {
+        return switch (opcion) {
+            case OPCION_CAFE -> PRECIO_CAFE_SOLO;
+            case OPCION_LECHE -> PRECIO_LECHE_SOLO;
+            case OPCION_CAFE_LECHE -> PRECIO_CAFE_LECHE;
+            default -> throw new MaquinaException("Opción incorrecta");
+        };
+    }
+
     private void hayDisponibilidad(int pedido) throws MaquinaException {
         if (depVasos <= 0) {
             throw new MaquinaException("No quedan vasos");
         }
-        if (pedido == OPCION_CAFE) {
-            if (depCafe <= 0) {
-                throw new MaquinaException("No quedan dosis de cafe");
+        switch (pedido) {
+            case OPCION_CAFE -> {
+                if (depCafe <= 0) {
+                    throw new MaquinaException("No quedan dosis de cafe");
+                }
             }
-        } else if (pedido == OPCION_CAFE_LECHE) {
-            if (depCafe <= 0) {
-                throw new MaquinaException("No quedan dosis de cafe");
+            case OPCION_LECHE -> {
+                if (depLeche <= 0) {
+                    throw new MaquinaException("No quedan dosis de leche");
+                }
             }
-            if (depLeche <= 0) {
-                throw new MaquinaException("No quedan dosis de leche");
+            case OPCION_CAFE_LECHE -> {
+                if (depCafe <= 0) {
+                    throw new MaquinaException("No quedan dosis de cafe");
+                }
+                if (depLeche <= 0) {
+                    throw new MaquinaException("No quedan dosis de leche");
+                }
             }
-        } else if (pedido == OPCION_LECHE) {
-            if (depLeche <= 0) {
-                throw new MaquinaException("No quedan dosis de leche");
-            }
+            default -> throw new MaquinaException("Opción incorrecta");
         }
     }
 
-    private boolean gestinarDinero(double dineroIntroducido) throws MaquinaException {
-        double cambio = dineroIntroducido - PRECIO_CAFE_LECHE;
+    private double gestionarDinero(double dineroIntroducido, double precio) throws MaquinaException {
+        if (dineroIntroducido < precio) {
+            throw new MaquinaException(
+                    String.format("Cantidad incorrecta, el producto cuesta %.2f €", precio)
+            );
+        }
+
+        double cambio = redondearDosDecimales(dineroIntroducido - precio);
         if (cambio > this.dineroMonedero) {
             throw new MaquinaException("La maquina no tiene suficiente cambio");
         }
-        return true;
-    }
-    public double servirCafe(double dineroIntroducido) throws MaquinaException {
-        if (dineroIntroducido < PRECIO_CAFE_SOLO) {
-            throw new MaquinaException("Cantidad incorrecta, el cafe solo cuesta 1€");
-        }
-        hayDisponibilidad(OPCION_CAFE);
-
-        if (gestinarDinero(dineroIntroducido)){
-
-        }
-        this.depCafe--;
-        this.depVasos--;
-        this.dineroMonedero += PRECIO_CAFE_SOLO;
-
-        return 0;
-    }
-
-    public double servirLeche(double dineroIntroducido) throws MaquinaException {
-        if (dineroIntroducido < PRECIO_LECHE_SOLO) {
-            throw new MaquinaException("Cantidad incorrecta, la leche solo cuesta 0.8€");
-        }
-        if (this.depLeche < 1) {
-            throw new MaquinaException("No quedan dosis de leche");
-        }
-        if (this.depVasos < 1) {
-            throw new MaquinaException("No quedan vasos");
-        }
-
-        double cambio = dineroIntroducido - PRECIO_LECHE_SOLO;
-        if (cambio > this.dineroMonedero) {
-            throw new MaquinaException("La maquina no tiene suficiente cambio");
-        }
-
-        this.depLeche--;
-        this.depVasos--;
-        this.dineroMonedero += PRECIO_LECHE_SOLO;
-        this.dineroMonedero -= cambio;
 
         return cambio;
     }
 
-    public double servirCafeConLeche(double dineroIntroducido) throws MaquinaException {
-        if (dineroIntroducido < PRECIO_CAFE_LECHE) {
-            throw new MaquinaException("Cantidad incorrecta, el cafe con leche cuesta 1.5€");
-        }
-        if (this.depCafe < 1) {
-            throw new MaquinaException("No quedan dosis de cafe");
-        }
-        if (this.depLeche < 1) {
-            throw new MaquinaException("No quedan dosis de leche");
-        }
-        if (this.depVasos < 1) {
-            throw new MaquinaException("No quedan vasos");
-        }
+    private double servirProducto(int pedido, double dineroIntroducido) throws MaquinaException {
+        double precio = getPrecio(pedido);
+        hayDisponibilidad(pedido);
+        double cambio = gestionarDinero(dineroIntroducido, precio);
 
-
-
-        this.depCafe--;
-        this.depLeche--;
+        if (pedido == OPCION_CAFE || pedido == OPCION_CAFE_LECHE) {
+            this.depCafe--;
+        }
+        if (pedido == OPCION_LECHE || pedido == OPCION_CAFE_LECHE) {
+            this.depLeche--;
+        }
         this.depVasos--;
-        this.dineroMonedero += PRECIO_CAFE_LECHE;
+        this.dineroMonedero = redondearDosDecimales(this.dineroMonedero + precio);
 
-        return 0;
+        return cambio;
+    }
 
+    private double redondearDosDecimales(double cantidad) {
+        return Math.round(cantidad * 100.0) / 100.0;
+    }
+
+    public double servirCafe(double dineroIntroducido) throws MaquinaException {
+        return servirProducto(OPCION_CAFE, dineroIntroducido);
+    }
+
+    public double servirLeche(double dineroIntroducido) throws MaquinaException {
+        return servirProducto(OPCION_LECHE, dineroIntroducido);
+    }
+
+    public double servirCafeConLeche(double dineroIntroducido) throws MaquinaException {
+        return servirProducto(OPCION_CAFE_LECHE, dineroIntroducido);
     }
 
     public String obtenerEstado() {

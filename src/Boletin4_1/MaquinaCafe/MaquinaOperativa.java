@@ -12,8 +12,13 @@ public class MaquinaOperativa {
         System.out.println("----------------------------------");
         System.out.println("Bienvenido a CafeBermudo");
         System.out.println("----------------------------------");
-        System.out.print("Introduce el saldo de la maquina:\n> ");
-        double dineroMaquina = sc.nextDouble();
+        double dineroMaquina;
+        do {
+            dineroMaquina = leerDecimal("Introduce el saldo inicial de la maquina:\n> ");
+            if (dineroMaquina < 0) {
+                System.out.println("El saldo inicial no puede ser negativo.");
+            }
+        } while (dineroMaquina < 0);
         System.out.println("----------------------------------");
 
         Maquina maquina = new Maquina(dineroMaquina);
@@ -23,21 +28,19 @@ public class MaquinaOperativa {
         int opcion = 0;
         while (opcion != 7) {
             System.out.println("|----------------------------------|");
-            System.out.println("1.Servir cafe solo (1.0€)");
-            System.out.println("2.Servir leche solo (0.8€)");
-            System.out.println("3.Servir cafe con leche solo (1.5€)");
-            System.out.println("4.Consultar maquina");
-            System.out.println("5.Rellenar maquina");
-            System.out.println("6.Vaciar monedero");
-            System.out.println("7.Apagar maquina");
+            System.out.printf("1. Servir cafe solo (%.2f €)%n", Maquina.PRECIO_CAFE_SOLO);
+            System.out.printf("2. Servir leche sola (%.2f €)%n", Maquina.PRECIO_LECHE_SOLO);
+            System.out.printf("3. Servir cafe con leche (%.2f €)%n", Maquina.PRECIO_CAFE_LECHE);
+            System.out.println("4. Consultar maquina");
+            System.out.println("5. Rellenar maquina");
+            System.out.println("6. Vaciar monedero");
+            System.out.println("7. Apagar maquina");
             System.out.println("|----------------------------------|");
-            System.out.print("¿Que quieres hacer?:\n> ");
-            opcion = sc.nextInt();
+            opcion = leerEntero("¿Que quieres hacer?:\n> ");
 
             switch (opcion) {
-                case 1 -> {
-                    System.out.print("Cuanto vas a dar?\n>");
-                    double dineroIntroducido = sc.nextDouble();
+                case Maquina.OPCION_CAFE -> {
+                    double dineroIntroducido = leerDecimal("Cuanto vas a dar?\n> ");
                     try {
                         double cambio = maquina.servirCafe(dineroIntroducido);
                         if (cambio > 0) {
@@ -54,9 +57,8 @@ public class MaquinaOperativa {
                         System.out.println("Error: " + e.getMessage());
                     }
                 }
-                case 2 -> {
-                    System.out.print("Cuanto vas a dar?\n>");
-                    double dineroIntroducido = sc.nextDouble();
+                case Maquina.OPCION_LECHE -> {
+                    double dineroIntroducido = leerDecimal("Cuanto vas a dar?\n> ");
                     try {
                         double cambio = maquina.servirLeche(dineroIntroducido);
                         if (cambio > 0) {
@@ -74,11 +76,9 @@ public class MaquinaOperativa {
                         System.out.println("Error: " + e.getMessage());
                     }
                 }
-
-                case 3 -> {
+                case Maquina.OPCION_CAFE_LECHE -> {
+                    double dineroIntroducido = leerDecimal("Cuanto vas a dar?\n> ");
                     try {
-                        gestionarDinero(maquina, opcion);
-                        double dineroIntroducido = 0;
                         double cambio = maquina.servirCafeConLeche(dineroIntroducido);
                         if (cambio > 0) {
                             System.out.printf("Recoge tu cambio: %.2f €%n", cambio);
@@ -112,30 +112,27 @@ public class MaquinaOperativa {
         sc.close();
     }
 
-    public static double gestionarDinero(Maquina m, int opcion) {
-        System.out.print("Cuanto vas a dar?\n>");
-        double dineroIntroducido = sc.nextDouble();
-
-        try {
-            if (dineroIntroducido < getPrecio(opcion)){
-                throw new MaquinaException("Dinero insuficiente");
+    private static int leerEntero(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+            String entrada = sc.next();
+            try {
+                return Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Introduce un número entero válido.");
             }
-
-            if (m.getDineroMonedero() < dineroIntroducido - getPrecio(opcion)){
-                throw new MaquinaException("La máquina no dispone de suficiente cambio");
-            }
-
-        } catch (MaquinaException e) {
-
         }
-        return  0;
     }
 
-    private static double getPrecio(int opcion) throws MaquinaException {
-        return switch (opcion){
-            case Maquina.OPCION_CAFE -> Maquina.PRECIO_CAFE_SOLO;
-            case Maquina.OPCION_CAFE_LECHE -> Maquina.PRECIO_CAFE_LECHE;
-            default -> throw new MaquinaException("Opción incorrecta");
-        };
+    private static double leerDecimal(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+            String entrada = sc.next().replace(',', '.');
+            try {
+                return Double.parseDouble(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Introduce una cantidad válida.");
+            }
+        }
     }
 }
